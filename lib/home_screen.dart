@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _open(int s, [int? a]) {
+    if (_query.trim().isNotEmpty) app.addRecentSearch(_query);
     FocusScope.of(context).unfocus();
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReaderScreen(surah: s, initialAyah: a)));
   }
@@ -93,6 +94,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: _searchKey,
                 controller: _search,
                 onChanged: (v) => setState(() => _query = v),
+                textInputAction: TextInputAction.search,
+                onSubmitted: (v) => app.addRecentSearch(v),
                 decoration: InputDecoration(
                   hintText: 'ابحث عن سورة أو آية…',
                   prefixIcon: const Icon(Icons.search_rounded),
@@ -114,6 +117,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             if (_query.trim().isEmpty) ...[
+              if (app.recentSearches.isNotEmpty) _recent(p),
               const HijriStrip(),
               TabBar(
                 key: _tabsKey,
@@ -198,6 +202,45 @@ class _HomeScreenState extends State<HomeScreen> {
             return _ayahResult(parts[0], parts[1], onDelete: () => app.toggleBookmark(parts[0], parts[1]));
           }),
       ],
+    );
+  }
+
+  /// Last 5 searches: tap to search again, × to remove one.
+  Widget _recent(Palette p) {
+    return SizedBox(
+      height: 44,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 6),
+            child: Icon(Icons.history_rounded, color: p.muted, size: 22),
+          ),
+          for (final q in app.recentSearches)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: InputChip(
+                label: Text(q, style: TextStyle(fontSize: 15, color: p.ink)),
+                backgroundColor: p.page,
+                side: BorderSide(color: p.line),
+                onPressed: () => setState(() {
+                  _search.text = q;
+                  _search.selection = TextSelection.collapsed(offset: q.length);
+                  _query = q;
+                  app.addRecentSearch(q);
+                }),
+                onDeleted: () => app.removeRecentSearch(q),
+                deleteIcon: const Icon(Icons.close_rounded, size: 16),
+                deleteButtonTooltipMessage: 'حذف',
+              ),
+            ),
+          TextButton(
+            onPressed: app.clearRecentSearches,
+            child: Text('مسح الكل', style: TextStyle(color: p.muted, fontSize: 14)),
+          ),
+        ],
+      ),
     );
   }
 

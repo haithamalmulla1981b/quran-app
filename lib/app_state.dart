@@ -16,6 +16,7 @@ class AppState extends ChangeNotifier {
   bool guideHomeSeen = false;
   bool guideReaderSeen = false;
   int hijriAdjust = 0; // days, -2..+2, to match local moon sighting
+  List<String> recentSearches = []; // newest first, at most 5
   List<String> bookmarks = []; // "s:a"
   String? lastRead; // "s:a"
 
@@ -28,6 +29,7 @@ class AppState extends ChangeNotifier {
     guideHomeSeen = _prefs.getBool('guideHome') ?? false;
     guideReaderSeen = _prefs.getBool('guideReader') ?? false;
     hijriAdjust = _prefs.getInt('hijriAdjust') ?? 0;
+    recentSearches = _prefs.getStringList('recentSearches') ?? [];
     bookmarks = _prefs.getStringList('bookmarks') ?? [];
     lastRead = _prefs.getString('lastRead');
     final rid = _prefs.getString('reciter');
@@ -58,6 +60,29 @@ class AppState extends ChangeNotifier {
     guideReaderSeen = false;
     _prefs.setBool('guideHome', false);
     _prefs.setBool('guideReader', false);
+  }
+
+  /// Remembers a search (most recent first, last 5, no duplicates).
+  void addRecentSearch(String q) {
+    final t = q.trim();
+    if (t.isEmpty) return;
+    recentSearches.remove(t);
+    recentSearches.insert(0, t);
+    if (recentSearches.length > 5) recentSearches = recentSearches.sublist(0, 5);
+    _prefs.setStringList('recentSearches', recentSearches);
+    notifyListeners();
+  }
+
+  void removeRecentSearch(String q) {
+    recentSearches.remove(q);
+    _prefs.setStringList('recentSearches', recentSearches);
+    notifyListeners();
+  }
+
+  void clearRecentSearches() {
+    recentSearches = [];
+    _prefs.setStringList('recentSearches', recentSearches);
+    notifyListeners();
   }
 
   void setHijriAdjust(int v) {
