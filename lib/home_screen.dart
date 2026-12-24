@@ -7,6 +7,7 @@ import 'player_bar.dart';
 import 'quran_data.dart';
 import 'reader_screen.dart';
 import 'settings_screen.dart';
+import 'support_screen.dart';
 import 'theme.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,7 +21,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _search = TextEditingController();
   String _query = '';
   final _searchKey = GlobalKey(), _playKey = GlobalKey(), _settingsKey = GlobalKey();
-  final _darkKey = GlobalKey(), _tabsKey = GlobalKey();
+  final _darkKey = GlobalKey(), _tabsKey = GlobalKey(), _supportKey = GlobalKey();
 
   @override
   void initState() {
@@ -38,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
       CoachStep(_playKey, 'استماع سريع', 'شغّل تلاوة السورة مباشرة دون فتحها.'),
       CoachStep(_tabsKey, 'السور والعلامات', 'تنقّل بين قائمة السور والآيات التي حفظت عليها علامة.'),
       CoachStep(_settingsKey, 'الإعدادات', 'اختر القارئ، وغيّر حجم الخط، وأدر التلاوات المحفوظة.'),
+      CoachStep(_supportKey, 'ساهم', 'ساعد على استمرار التطبيق وتطويره.'),
       CoachStep(_darkKey, 'الوضع الليلي', 'للقراءة المريحة في الإضاءة المنخفضة.'),
     ]);
   }
@@ -78,6 +80,12 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(app.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
           ),
           actions: [
+            IconButton(
+              key: _supportKey,
+              tooltip: 'ساهم',
+              icon: const Icon(Icons.favorite_border_rounded, color: kGoldLight),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen())),
+            ),
             IconButton(
               tooltip: 'الإعدادات',
               icon: const Icon(Icons.settings_rounded),
