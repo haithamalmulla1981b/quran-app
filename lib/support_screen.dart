@@ -5,6 +5,14 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 
 import 'theme.dart';
 
+// Al-Baqarah 2:110 (excerpt), exactly as in the Tanzil text.
+const _ayah = '\u0648\u064e\u0645\u064e\u0627 '
+    '\u062a\u064f\u0642\u064e\u062f\u0651\u0650\u0645\u064f\u0648\u0627\u06df '
+    '\u0644\u0650\u0623\u064e\u0646\u0641\u064f\u0633\u0650\u0643\u064f\u0645 '
+    '\u0645\u0651\u0650\u0646\u0652 \u062e\u064e\u064a\u0652\u0631\u064d '
+    '\u062a\u064e\u062c\u0650\u062f\u064f\u0648\u0647\u064f \u0639\u0650\u0646\u062f\u064e '
+    '\u0671\u0644\u0644\u0651\u064e\u0647\u0650';
+
 /// Product IDs to create in Play Console (Monetize → Products).
 /// One-time (in-app products, consumable so they can be given again):
 const kOnceIds = ['support_5', 'support_10', 'support_20', 'support_50'];
@@ -147,12 +155,23 @@ class _SupportScreenState extends State<SupportScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('«خيركم من تعلّم القرآن وعلّمه»',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 20, color: p.ink, height: 1.8)),
-          const SizedBox(height: 4),
-          Text('التطبيق مجاني بالكامل وبلا إعلانات. مساهمتك تساعد على استمراره وتطويره.',
-              textAlign: TextAlign.center, style: TextStyle(fontSize: 16, color: p.muted, height: 1.7)),
-          const SizedBox(height: 16),
+          Text('بسم الله الرحمن الرحيم',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 19, color: p.accent, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          for (final para in const [
+            'أنا مطوّر هذا التطبيق، أعمل عليه بمفردي وبجهد شخصي، رغبةً في خدمة كتاب الله وتيسير قراءته والاستماع إليه للجميع.',
+            'التطبيق مجاني بالكامل وبلا إعلانات، وسيبقى كذلك بإذن الله. لكن استمراره وتطويره يحتاجان إلى وقت وجهد وتكاليف.',
+            'إن نفعك هذا التطبيق، فمساهمتك، مهما كانت صغيرة، تعينني على الاستمرار في هذا العمل وإيصاله إلى قرّاء أكثر حول العالم.',
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(para, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, color: p.ink, height: 1.75)),
+            ),
+          Text('﴿$_ayah﴾', textAlign: TextAlign.center, style: quranStyle(22, p.accent)),
+          Text('جزاك الله خيرًا، وجعل ذلك في ميزان حسناتك.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 17, color: p.ink, height: 1.7)),
+          Text('هيثم محمد الملا', textAlign: TextAlign.center, style: nastaliqStyle(24, kGold)),
+          const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
