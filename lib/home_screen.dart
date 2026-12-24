@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemNavigator;
 
 import 'app_state.dart';
 import 'coach_marks.dart';
@@ -66,7 +67,44 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListenableBuilder(listenable: app, builder: (context, _) => _build(context));
   }
 
+  DateTime? _lastBack;
+
+  /// Back on the home screen: clears a search first, then needs a second
+  /// press within 2 seconds to leave the app. Recitation keeps playing.
+  void _onBack() {
+    if (_query.isNotEmpty) {
+      setState(() {
+        _search.clear();
+        _query = '';
+      });
+      return;
+    }
+    final now = DateTime.now();
+    if (_lastBack != null && now.difference(_lastBack!) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBack = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(
+        content: Text('اضغط رجوع مرة أخرى للخروج', textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+      ));
+  }
+
   Widget _build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: _buildBody(context),
+    );
+  }
+
+  Widget _buildBody(BuildContext context) {
     final p = paletteOf(context);
     return DefaultTabController(
       length: 2,
