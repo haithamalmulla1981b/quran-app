@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'audio_controller.dart';
 import 'hijri_strip.dart';
 import 'quran_data.dart';
+import 'support_screen.dart';
 import 'theme.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -116,6 +117,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: Text(snap.hasData ? '${snap.data!.toStringAsFixed(1)} MB' : '…'),
                     trailing: TextButton(onPressed: _confirmDelete, child: const Text('حذف الكل')),
                   ),
+                ),
+              ),
+              PageCard(
+                child: ListTile(
+                  leading: const Icon(Icons.favorite_rounded, color: kGold),
+                  title: const Text('ساهم', style: TextStyle(fontSize: 18)),
+                  subtitle: const Text('ساعد على استمرار التطبيق وتطويره'),
+                  trailing: Icon(Icons.chevron_left_rounded, color: p.muted),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen())),
                 ),
               ),
               PageCard(

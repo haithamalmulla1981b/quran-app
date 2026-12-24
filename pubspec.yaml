@@ -1,7 +1,7 @@
 name: quran_app
 description: Quran reader with on-demand, offline-cached recitation audio.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -17,6 +17,7 @@ dependencies:
   google_fonts: ^6.2.1
   scrollable_positioned_list: ^0.3.8
   hijri: '>=2.0.0 <4.0.0'
+  in_app_purchase: ^3.2.0
 
 flutter:
   uses-material-design: true
