@@ -1,10 +1,10 @@
-import 'app_state.dart';
+import 'lang.dart';
 import 'quran_data.dart';
 
 /// App languages: Arabic (source) and Urdu. Quran text is always Arabic.
 const kLanguages = {'ar': 'العربية', 'ur': 'اردو'};
 
-bool get isUrdu => app.lang == 'ur';
+bool get isUrdu => currentLang == 'ur';
 
 /// Translates an Arabic UI string to the current language.
 String t(String ar) => isUrdu ? (_ur[ar] ?? ar) : ar;

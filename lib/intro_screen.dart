@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_state.dart';
 import 'home_screen.dart';
@@ -153,7 +152,7 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
                           TextSpan(
                             text: _letters.take(_typed).join(),
                             // Single-colour font so every mark shows in white.
-                            style: GoogleFonts.amiri(fontSize: 22, height: 1.9, color: Colors.white),
+                            style: TextStyle(fontFamily: kUiFont, fontSize: 22, height: 1.9, color: Colors.white),
                           ),
                           if (_typed > 0 || _c.isCompleted)
                             WidgetSpan(

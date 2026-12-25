@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio_controller.dart';
+import 'lang.dart';
 import 'quran_data.dart';
 
 /// App-wide state: text, audio and saved preferences.
@@ -26,6 +27,7 @@ class AppState extends ChangeNotifier {
     quran = await QuranData.load();
     dark = _prefs.getBool('dark') ?? false;
     lang = _prefs.getString('lang') ?? 'ar';
+    currentLang = lang;
     fontSize = _prefs.getDouble('quranFontSize') ?? 22; // new key: resets old larger default
     pageView = _prefs.getBool('pageView') ?? true;
     guideHomeSeen = _prefs.getBool('guideHome') ?? false;
@@ -44,6 +46,7 @@ class AppState extends ChangeNotifier {
   void setLang(String l) {
     if (l == lang) return;
     lang = l;
+    currentLang = l;
     _prefs.setString('lang', l);
     notifyListeners();
   }

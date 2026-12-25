@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart' show RenderParagraph, ScrollDirection;
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:flutter/services.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'app_state.dart';
 import 'coach_marks.dart';
+import 'mushaf_layout.dart';
 import 'player_bar.dart';
 import 'quran_data.dart';
 import 'strings.dart';
@@ -29,30 +29,29 @@ class _ReaderScreenState extends State<ReaderScreen> {
   int? _followed;
   int? _flash;
   Timer? _saveTimer;
-  final Map<int, TapGestureRecognizer> _taps = {};
   final _viewKey = GlobalKey(), _downloadKey = GlobalKey(), _fontKey = GlobalKey();
   final _bodyKey = GlobalKey(), _playKey = GlobalKey(), _repeatKey = GlobalKey();
 
-  // Page view: one continuous text; each ayah's rosette carries a key so the
-  // page can scroll to the ayah being recited.
-  final _pageScroll = ScrollController();
-  final _paraKey = GlobalKey();
-  final List<int> _ayahStart = []; // text offset where each ayah starts (index a-1)
-  final List<int> _ayahEnd = []; // text offset just after each ayah's end marker
-  Timer? _pageSaveTimer;
+  // Page view: the surah set as justified Mushaf lines (see mushaf_layout.dart).
+  final _pScroll = ItemScrollController();
+  final _pPositions = ItemPositionsListener.create();
+  MushafLayout? _layout;
+  late int _topAyah = widget.initialAyah ?? 1; // first ayah on screen
 
   int get s => widget.surah;
+
+  /// Where a view opens: the requested ayah, or the one on screen before the
+  /// view was switched; null means the top of the surah.
+  int? get _startAyah => widget.initialAyah != null || _topAyah > 1 ? _topAyah : null;
 
   @override
   void initState() {
     super.initState();
     app.audio.addListener(_followAudio);
     _positions.itemPositions.addListener(_onScroll);
+    _pPositions.itemPositions.addListener(_onPageScroll);
     if (!app.guideReaderSeen) {
       Future.delayed(const Duration(milliseconds: 800), _showGuide);
-    }
-    if (app.pageView && widget.initialAyah != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollPageTo(widget.initialAyah!, 0.35, animate: false));
     }
     if (widget.initialAyah != null) {
       _flash = widget.initialAyah;
@@ -65,13 +64,9 @@ class _ReaderScreenState extends State<ReaderScreen> {
   @override
   void dispose() {
     _saveTimer?.cancel();
-    _pageSaveTimer?.cancel();
-    _pageScroll.dispose();
     app.audio.removeListener(_followAudio);
     _positions.itemPositions.removeListener(_onScroll);
-    for (final t in _taps.values) {
-      t.dispose();
-    }
+    _pPositions.itemPositions.removeListener(_onPageScroll);
     super.dispose();
   }
 
@@ -118,52 +113,47 @@ class _ReaderScreenState extends State<ReaderScreen> {
     );
   }
 
-  /// Page view: scroll only when the recited ayah's marker leaves the
-  /// comfortable reading band of the screen.
+  /// Page view: scroll only when the line where the recited ayah starts is
+  /// outside the comfortable reading band of the screen.
   void _followPage(int ayah) {
-    final y = _ayahEndY(ayah);
-    if (y == null) return;
-    final h = MediaQuery.of(context).size.height;
-    if (y > h * 0.2 && y < h * 0.72) return;
-    _scrollPageTo(ayah, 0.45);
-  }
-
-  /// Screen y of the line holding the ayah's end marker (page view).
-  double? _ayahEndY(int ayah) {
-    final para = _paraKey.currentContext?.findRenderObject();
-    if (para is! RenderParagraph || !para.attached || ayah > _ayahEnd.length) return null;
-    final boxes = para.getBoxesForSelection(
-        TextSelection(baseOffset: _ayahEnd[ayah - 1] - 1, extentOffset: _ayahEnd[ayah - 1]));
-    if (boxes.isEmpty) return null;
-    return para.localToGlobal(Offset(0, boxes.last.top)).dy;
-  }
-
-  void _scrollPageTo(int ayah, double alignment, {bool animate = true}) {
-    final y = _ayahEndY(ayah);
-    if (y == null || !_pageScroll.hasClients) return;
-    final h = MediaQuery.of(context).size.height;
-    final pos = _pageScroll.position;
-    final target = (pos.pixels + y - h * alignment).clamp(pos.minScrollExtent, pos.maxScrollExtent);
-    if (animate) {
-      _pageScroll.animateTo(target, duration: const Duration(milliseconds: 600), curve: Curves.easeOutCubic);
-    } else {
-      _pageScroll.jumpTo(target);
+    final l = _layout;
+    if (l == null || !_pScroll.isAttached || ayah > l.lineOfAyah.length) return;
+    final index = 1 + l.lineOfAyah[ayah - 1]; // item 0 is the surah header
+    for (final p in _pPositions.itemPositions.value) {
+      if (p.index == index && p.itemLeadingEdge > 0.1 && p.itemTrailingEdge < 0.72) return;
     }
+    _pScroll.scrollTo(
+      index: index,
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutCubic,
+      alignment: 0.25,
+    );
   }
 
-  /// Page view: remembers the first ayah whose marker is below the top bar.
-  void _savePagePosition() {
-    _pageSaveTimer?.cancel();
-    _pageSaveTimer = Timer(const Duration(milliseconds: 900), () {
-      if (!mounted) return;
-      final top = MediaQuery.of(context).padding.top + kToolbarHeight + 8;
-      for (var a = 1; a <= _view.ayahs.length; a++) {
-        final y = _ayahEndY(a);
-        if (y != null && y > top) {
-          app.setLastRead(s, a);
-          return;
-        }
-      }
+  /// Page view: tracks the first ayah on screen and saves it as "last read".
+  void _onPageScroll() {
+    final l = _layout;
+    if (l == null) return;
+    final visible = _pPositions.itemPositions.value
+        .where((p) => p.itemTrailingEdge > 0.05 && p.index >= 1 && p.index <= l.lines.length);
+    if (visible.isEmpty) return;
+    final first = visible.map((p) => p.index).reduce((x, y) => x < y ? x : y);
+    _topAyah = l.lines[first - 1].words.first.ayah;
+    _saveTimer?.cancel();
+    _saveTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) app.setLastRead(s, _topAyah);
+    });
+  }
+
+  /// A new layout (font size or screen width changed): keep the same ayah
+  /// at the top of the screen.
+  void _onLayout(MushafLayout layout) {
+    final old = _layout;
+    _layout = layout;
+    if (old == null || identical(old, layout)) return;
+    final a = _topAyah.clamp(1, layout.lineOfAyah.length);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_pScroll.isAttached) _pScroll.jumpTo(index: 1 + layout.lineOfAyah[a - 1], alignment: 0.05);
     });
   }
 
@@ -180,6 +170,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       if (visible.isEmpty || !mounted) return;
       final first = visible.map((p) => p.index).reduce((x, y) => x < y ? x : y);
       final ayah = first < 1 ? 1 : first;
+      _topAyah = ayah;
       app.setLastRead(s, ayah);
     });
   }
@@ -280,22 +271,24 @@ class _ReaderScreenState extends State<ReaderScreen> {
         builder: (context, _) => NotificationListener<UserScrollNotification>(
           onNotification: _onUserScroll,
           child: app.pageView
-              ? NotificationListener<ScrollEndNotification>(
-                  onNotification: (_) {
-                    _savePagePosition();
-                    return false;
-                  },
-                  child: SingleChildScrollView(
-                    controller: _pageScroll,
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: _page(context),
-                  ),
+              ? MushafPageView(
+                  surah: s,
+                  view: _view,
+                  fontSize: app.fontSize,
+                  currentAyah: app.audio.surah == s ? app.audio.currentAyah : null,
+                  flashAyah: _flash,
+                  initialAyah: _startAyah,
+                  isBookmarked: (a) => app.isBookmarked(s, a),
+                  onTapAyah: _showAyahActions,
+                  itemScrollController: _pScroll,
+                  itemPositionsListener: _pPositions,
+                  onLayout: _onLayout,
                 )
               : ScrollablePositionedList.builder(
           itemScrollController: _scroll,
           itemPositionsListener: _positions,
-          initialScrollIndex: widget.initialAyah ?? 0,
-          initialAlignment: widget.initialAyah != null ? 0.1 : 0,
+          initialScrollIndex: _startAyah ?? 0,
+          initialAlignment: _startAyah != null ? 0.1 : 0,
           padding: const EdgeInsets.only(bottom: 24),
           itemCount: _view.ayahs.length + 1,
           itemBuilder: (context, i) => i == 0 ? _header(context) : _ayah(context, i),
@@ -323,63 +316,6 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
         ]),
       ),
-    );
-  }
-
-  /// Page view: the whole surah as one continuous, justified text inside the
-  /// illuminated frame. The recited ayah is highlighted in place.
-  Widget? _pageCache;
-  String _pageSig = '';
-
-  Widget _page(BuildContext context) {
-    final p = paletteOf(context);
-    // Rebuild the long text only when something visible changed.
-    final cur = app.audio.surah == s ? app.audio.currentAyah : null;
-    final sig = '$cur|$_flash|${app.fontSize}|${app.dark}|${app.bookmarks.length}|${app.bookmarks.join(',')}';
-    if (_pageCache != null && sig == _pageSig) return _pageCache!;
-    _pageSig = sig;
-    // Slightly tighter word spacing for a continuous Mushaf line.
-    final base = quranStyle(app.fontSize, p.ink).copyWith(wordSpacing: -app.fontSize * 0.08);
-    // Pure text (no embedded widgets) so lines wrap naturally (no justify: Flutter widens spaces instead of using kashida).
-    // Each ayah ends with the font's ornamental marker: U+06DD + its number.
-    final spans = <InlineSpan>[];
-    _ayahStart.clear();
-    _ayahEnd.clear();
-    var offset = 0;
-    for (var a = 1; a <= _view.ayahs.length; a++) {
-      final playing = app.audio.surah == s && app.audio.currentAyah == a;
-      final bg = playing || _flash == a ? p.highlight : null;
-      final tap = _taps.putIfAbsent(a, () => TapGestureRecognizer()..onTap = () => _showAyahActions(a));
-      final text = displayAyah(_view.ayahs[a - 1]);
-      final marker = '\u00A0\u06DD${arNum(a)}';
-      final markColor = playing || app.isBookmarked(s, a) ? kTurquoise : kGold;
-      _ayahStart.add(offset);
-      spans.add(TextSpan(text: text, style: base.copyWith(backgroundColor: bg), recognizer: tap));
-      spans.add(TextSpan(text: marker, style: base.copyWith(color: markColor, backgroundColor: bg), recognizer: tap));
-      offset += text.length + marker.length;
-      _ayahEnd.add(offset);
-      spans.add(TextSpan(text: ' ', style: base));
-      offset += 1;
-    }
-    return _pageCache = FrameSlice(
-      first: true,
-      last: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SurahCartouche(s),
-        if (_view.basmala != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(_view.basmala!, textAlign: TextAlign.center, style: quranStyle(app.fontSize * 0.95, p.ink)),
-          ),
-        const SizedBox(height: 6),
-        RichText(
-          key: _paraKey,
-          textAlign: TextAlign.start,
-          textDirection: TextDirection.rtl,
-          textScaler: MediaQuery.textScalerOf(context),
-          text: TextSpan(style: base, children: spans),
-        ),
-      ]),
     );
   }
 

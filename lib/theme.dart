@@ -1,10 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import 'app_state.dart';
+import 'lang.dart';
 import 'quran_data.dart';
+
+// Fonts bundled with the app (assets/fonts), so text looks the same from the
+// first launch, with or without internet.
+const kQuranFont = 'AmiriQuran';
+const kUiFont = 'Amiri';
+const kNastaliqFont = 'NotoNastaliqUrdu';
 
 // Persian Mushaf palette: lapis, turquoise and gold on cream.
 const kPrimary = Color(0xFF1B3A6B); // lapis
@@ -30,23 +35,19 @@ Palette paletteOf(BuildContext context) =>
 
 /// UI font: Amiri for Arabic, Nastaliq for Urdu.
 TextStyle uiFont({double? fontSize, FontWeight? fontWeight, Color? color, double? height}) {
-  if (app.lang == 'ur') {
-    try {
-      return GoogleFonts.getFont('Noto Nastaliq Urdu',
-          fontSize: fontSize == null ? null : fontSize * 0.9, fontWeight: fontWeight, color: color, height: height);
-    } catch (_) {}
-  }
-  return GoogleFonts.amiri(fontSize: fontSize, fontWeight: fontWeight, color: color, height: height);
+  final urdu = currentLang == 'ur';
+  return TextStyle(
+    fontFamily: urdu ? kNastaliqFont : kUiFont,
+    fontSize: fontSize == null ? null : (urdu ? fontSize * 0.9 : fontSize),
+    fontWeight: fontWeight,
+    color: color,
+    height: height,
+  );
 }
 
-TextTheme _uiTextTheme(TextTheme t) {
-  if (app.lang == 'ur') {
-    try {
-      return GoogleFonts.getTextTheme('Noto Nastaliq Urdu', t).apply(fontSizeFactor: 0.9);
-    } catch (_) {}
-  }
-  return GoogleFonts.amiriTextTheme(t);
-}
+TextTheme _uiTextTheme(TextTheme t) => currentLang == 'ur'
+    ? t.apply(fontFamily: kNastaliqFont, fontSizeFactor: 0.9)
+    : t.apply(fontFamily: kUiFont);
 
 ThemeData buildTheme(bool dark) {
   final p = dark ? darkPalette : lightPalette;
@@ -68,23 +69,13 @@ ThemeData buildTheme(bool dark) {
   );
 }
 
-/// Style for Quran text. Uses Amiri Quran, falling back to Amiri.
-TextStyle quranStyle(double size, Color color) {
-  try {
-    return GoogleFonts.getFont('Amiri Quran', fontSize: size, height: 2.1, color: color);
-  } catch (_) {
-    return GoogleFonts.amiri(fontSize: size, height: 2.1, color: color);
-  }
-}
+/// Style for Quran text (Amiri Quran).
+TextStyle quranStyle(double size, Color color) =>
+    TextStyle(fontFamily: kQuranFont, fontSize: size, height: 2.1, color: color);
 
 /// Persian calligraphic (Nastaliq) style, used for the developer credit.
-TextStyle nastaliqStyle(double size, Color color) {
-  try {
-    return GoogleFonts.getFont('Noto Nastaliq Urdu', fontSize: size, color: color, height: 1.9);
-  } catch (_) {
-    return GoogleFonts.amiri(fontSize: size, color: color);
-  }
-}
+TextStyle nastaliqStyle(double size, Color color) =>
+    TextStyle(fontFamily: kNastaliqFont, fontSize: size, color: color, height: 1.9);
 
 /// "Developed by" credit with the name in Nastaliq.
 class DeveloperCredit extends StatelessWidget {
@@ -133,6 +124,9 @@ class FrameSlice extends StatelessWidget {
   final bool first, last;
   final Color? fill;
   const FrameSlice({super.key, required this.child, this.first = false, this.last = false, this.fill});
+
+  /// Space the frame takes on each side of its content.
+  static const double inset = 10 + 1.5 + 3 + 5 + 3 + 1 + 12;
 
   Border _b(Color c, double w) => Border(
         left: BorderSide(color: c, width: w),
@@ -187,7 +181,7 @@ class Rosette extends StatelessWidget {
         CustomPaint(size: Size.square(size), painter: _RosettePainter(p, active)),
         Text(digits,
             textAlign: TextAlign.center,
-            style: GoogleFonts.amiri(fontSize: fs, height: 1.0, fontWeight: FontWeight.w700, color: p.accent)),
+            style: TextStyle(fontFamily: kUiFont, fontSize: fs, height: 1.0, fontWeight: FontWeight.w700, color: p.accent)),
       ]),
     );
   }
@@ -250,14 +244,14 @@ class SurahCartouche extends StatelessWidget {
           Align(
             alignment: Alignment.center,
             child: Text('سورة ${surahNameAr(surah)}',
-                style: GoogleFonts.amiri(fontSize: 24 * k, height: 1.2, fontWeight: FontWeight.w700, color: kPrimary)),
+                style: TextStyle(fontFamily: kUiFont, fontSize: 24 * k, height: 1.2, fontWeight: FontWeight.w700, color: kPrimary)),
           ),
           // Each number sits in a box exactly over its roundel (radius 17 at x = 304 and x = 36).
           _roundel(304, k, Text(arNum(surah),
-              style: GoogleFonts.amiri(fontSize: 16 * k, height: 1.1, fontWeight: FontWeight.w700, color: Colors.white))),
+              style: TextStyle(fontFamily: kUiFont, fontSize: 16 * k, height: 1.1, fontWeight: FontWeight.w700, color: Colors.white))),
           _roundel(36, k, Text('${arNum(n)}\n${ayahWord(n)}',
               textAlign: TextAlign.center,
-              style: GoogleFonts.amiri(fontSize: 11 * k, height: 1.05, color: Colors.white))),
+              style: TextStyle(fontFamily: kUiFont, fontSize: 11 * k, height: 1.05, color: Colors.white))),
         ]);
       }),
     );
