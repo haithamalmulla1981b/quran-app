@@ -235,8 +235,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(t('لا توجد علامات بعد.
-اضغط على أي آية لإضافة علامة.'),
+          child: Text(t('لا توجد علامات بعد.\nاضغط على أي آية لإضافة علامة.'),
               textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 17)),
         ),
       );
