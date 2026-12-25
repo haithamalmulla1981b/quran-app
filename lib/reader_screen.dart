@@ -339,7 +339,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (_pageCache != null && sig == _pageSig) return _pageCache!;
     _pageSig = sig;
     final base = quranStyle(app.fontSize, p.ink);
-    // Pure text (no embedded widgets) so lines wrap and justify naturally.
+    // Pure text (no embedded widgets) so lines wrap naturally (no justify: Flutter widens spaces instead of using kashida).
     // Each ayah ends with the font's ornamental marker: U+06DD + its number.
     final spans = <InlineSpan>[];
     _ayahStart.clear();
@@ -373,7 +373,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
         const SizedBox(height: 6),
         RichText(
           key: _paraKey,
-          textAlign: TextAlign.justify,
+          textAlign: TextAlign.start,
           textDirection: TextDirection.rtl,
           textScaler: MediaQuery.textScalerOf(context),
           text: TextSpan(style: base, children: spans),
