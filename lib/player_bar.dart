@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'app_state.dart';
 import 'audio_controller.dart';
 import 'quran_data.dart';
+import 'strings.dart';
 import 'theme.dart';
 
 /// Bottom player. In the reader ([surah] set, [full] true) it controls that
@@ -28,17 +29,17 @@ class PlayerBar extends StatelessWidget {
         String info;
         if (active) {
           info = audio.currentAyah == null
-              ? 'سورة ${surahNameAr(target)} · البسملة'
-              : 'سورة ${surahNameAr(target)} · آية ${arNum(audio.currentAyah!)}';
+              ? '${surahLabel(target)} · $basmalaLabel'
+              : '${surahLabel(target)} · ${ayahLabel(audio.currentAyah!)}';
         } else {
-          info = 'استمع إلى سورة ${surahNameAr(target)}';
+          info = listenToLabel(target);
         }
 
         final repeatIcon = audio.repeat == RepeatMode.ayah ? Icons.repeat_one_rounded : Icons.repeat_rounded;
         final repeatLabel = switch (audio.repeat) {
-          RepeatMode.off => 'التكرار متوقف',
-          RepeatMode.ayah => 'تكرار الآية',
-          RepeatMode.surah => 'تكرار السورة',
+          RepeatMode.off => t('التكرار متوقف'),
+          RepeatMode.ayah => t('تكرار الآية'),
+          RepeatMode.surah => t('تكرار السورة'),
         };
 
         return Material(
@@ -87,7 +88,7 @@ class PlayerBar extends StatelessWidget {
                         ),
                       ],
                       IconButton(
-                        tooltip: 'الآية السابقة',
+                        tooltip: t('الآية السابقة'),
                         onPressed: active ? audio.previous : null,
                         icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
                       ),
@@ -102,13 +103,13 @@ class PlayerBar extends StatelessWidget {
                               )
                             : IconButton.filled(
                                 style: IconButton.styleFrom(backgroundColor: kPrimary, foregroundColor: kCreamGold),
-                                tooltip: isPlaying ? 'إيقاف مؤقت' : 'تشغيل',
+                                tooltip: isPlaying ? t('إيقاف مؤقت') : t('تشغيل'),
                                 onPressed: () => audio.togglePlay(target),
                                 icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30),
                               ),
                       ),
                       IconButton(
-                        tooltip: 'الآية التالية',
+                        tooltip: t('الآية التالية'),
                         onPressed: active ? audio.next : null,
                         icon: const Icon(Icons.arrow_forward_ios_rounded, size: 20),
                       ),

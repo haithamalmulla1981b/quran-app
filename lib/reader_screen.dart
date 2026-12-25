@@ -10,6 +10,7 @@ import 'app_state.dart';
 import 'coach_marks.dart';
 import 'player_bar.dart';
 import 'quran_data.dart';
+import 'strings.dart';
 import 'theme.dart';
 
 class ReaderScreen extends StatefulWidget {
@@ -78,12 +79,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
     if (!mounted) return;
     app.markGuideReader();
     await showCoachMarks(context, [
-      CoachStep(_bodyKey, 'الآيات', 'اضغط على أي آية للاستماع منها، أو لإضافة علامة، أو لنسخها.'),
-      CoachStep(_playKey, 'التشغيل', 'استمع إلى التلاوة. تُظلَّل الآية المقروءة، ويستمر الصوت في الخلفية مع إشعار للتحكم.'),
-      CoachStep(_repeatKey, 'التكرار', 'اضغط لتكرار الآية أو السورة، وهو مفيد للحفظ. وبجانبه زر سرعة التلاوة.'),
-      CoachStep(_viewKey, 'طريقة العرض', 'بدّل بين عرض المصحف المتصل وعرض كل آية في بطاقة.'),
-      CoachStep(_downloadKey, 'تنزيل السورة', 'احفظ تلاوة السورة كاملة للاستماع دون إنترنت.'),
-      CoachStep(_fontKey, 'حجم الخط', 'كبّر الخط أو صغّره بما يريح عينيك.'),
+      CoachStep(_bodyKey, t('الآيات'), t('اضغط على أي آية للاستماع منها، أو لإضافة علامة، أو لنسخها.')),
+      CoachStep(_playKey, t('التشغيل'), t('استمع إلى التلاوة. تُظلَّل الآية المقروءة، ويستمر الصوت في الخلفية مع إشعار للتحكم.')),
+      CoachStep(_repeatKey, t('التكرار'), t('اضغط لتكرار الآية أو السورة، وهو مفيد للحفظ. وبجانبه زر سرعة التلاوة.')),
+      CoachStep(_viewKey, t('طريقة العرض'), t('بدّل بين عرض المصحف المتصل وعرض كل آية في بطاقة.')),
+      CoachStep(_downloadKey, t('تنزيل السورة'), t('احفظ تلاوة السورة كاملة للاستماع دون إنترنت.')),
+      CoachStep(_fontKey, t('حجم الخط'), t('كبّر الخط أو صغّره بما يريح عينيك.')),
     ]);
   }
 
@@ -194,12 +195,12 @@ class _ReaderScreenState extends State<ReaderScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.all(14),
-              child: Text('سورة ${surahNameAr(s)} · آية ${arNum(a)}',
+              child: Text('${surahLabel(s)} · ${ayahLabel(a)}',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: p.accent)),
             ),
             ListTile(
               leading: const Icon(Icons.play_circle_outline_rounded),
-              title: const Text('الاستماع من هذه الآية'),
+              title: Text(t('الاستماع من هذه الآية')),
               onTap: () {
                 Navigator.pop(ctx);
                 app.audio.playSurah(s, fromAyah: a);
@@ -207,7 +208,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
             ListTile(
               leading: Icon(app.isBookmarked(s, a) ? Icons.bookmark_remove_outlined : Icons.bookmark_add_outlined),
-              title: Text(app.isBookmarked(s, a) ? 'إزالة العلامة' : 'إضافة علامة'),
+              title: Text(app.isBookmarked(s, a) ? t('إزالة العلامة') : t('إضافة علامة')),
               onTap: () {
                 Navigator.pop(ctx);
                 app.toggleBookmark(s, a);
@@ -215,13 +216,13 @@ class _ReaderScreenState extends State<ReaderScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.copy_rounded),
-              title: const Text('نسخ الآية'),
+              title: Text(t('نسخ الآية')),
               onTap: () async {
                 Navigator.pop(ctx);
                 await Clipboard.setData(ClipboardData(
                     text: '${_view.ayahs[a - 1]} ﴿${arNum(a)}﴾\n[سورة ${surahNameAr(s)}: ${arNum(a)}]'));
                 if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم النسخ')));
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t('تم النسخ'))));
                 }
               },
             ),
@@ -241,7 +242,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('حجم الخط', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(t('حجم الخط'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               Slider(
                 value: app.fontSize,
                 min: 20,
@@ -261,16 +262,16 @@ class _ReaderScreenState extends State<ReaderScreen> {
   Widget build(BuildContext context) {
     return ListenableBuilder(listenable: app, builder: (context, _) => Scaffold(
       appBar: AppBar(
-        title: Text('سورة ${surahNameAr(s)}'),
+        title: Text(surahLabel(s)),
         actions: [
           IconButton(
             key: _viewKey,
-            tooltip: app.pageView ? 'عرض الآيات منفصلة' : 'عرض المصحف',
+            tooltip: app.pageView ? t('عرض الآيات منفصلة') : t('عرض المصحف'),
             onPressed: app.togglePageView,
             icon: Icon(app.pageView ? Icons.view_agenda_outlined : Icons.menu_book_rounded),
           ),
           KeyedSubtree(key: _downloadKey, child: _DownloadButton(surah: s)),
-          IconButton(key: _fontKey, tooltip: 'حجم الخط', onPressed: _showFontSize, icon: const Icon(Icons.text_fields_rounded)),
+          IconButton(key: _fontKey, tooltip: t('حجم الخط'), onPressed: _showFontSize, icon: const Icon(Icons.text_fields_rounded)),
         ],
       ),
       body: ListenableBuilder(
@@ -454,20 +455,20 @@ class _DownloadButtonState extends State<_DownloadButton> {
           future: _saved,
           builder: (context, snap) {
             if (snap.data == true) {
-              return const IconButton(
-                tooltip: 'محفوظة للاستماع دون إنترنت',
+              return IconButton(
+                tooltip: t('محفوظة للاستماع دون إنترنت'),
                 onPressed: null,
                 icon: Icon(Icons.download_done_rounded, color: kCreamGold),
               );
             }
             return IconButton(
-              tooltip: 'تنزيل السورة',
+              tooltip: t('تنزيل السورة'),
               icon: const Icon(Icons.download_rounded),
               onPressed: () async {
                 final messenger = ScaffoldMessenger.of(context);
                 final ok = await app.audio.downloadSurah(widget.surah);
                 messenger.showSnackBar(SnackBar(
-                  content: Text(ok ? 'تم حفظ السورة للاستماع دون إنترنت' : 'تعذر التنزيل. تحقق من الاتصال.'),
+                  content: Text(ok ? t('تم حفظ السورة للاستماع دون إنترنت') : t('تعذر التنزيل. تحقق من الاتصال.')),
                 ));
                 if (mounted) {
                   setState(() {

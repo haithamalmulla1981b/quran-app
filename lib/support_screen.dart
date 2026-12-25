@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
+import 'strings.dart';
 import 'theme.dart';
 
 // Al-Baqarah 2:110 (excerpt), exactly as in the Tanzil text.
@@ -78,7 +79,7 @@ class _SupportScreenState extends State<SupportScreen> {
       if (_subs.isEmpty) _monthly = false;
       _selectDefault();
     } catch (_) {
-      _error = 'تعذر تحميل الأسعار، تحقق من الاتصال';
+      _error = t('تعذر تحميل الأسعار، تحقق من الاتصال');
     }
     if (mounted) setState(() => _loading = false);
   }
@@ -125,7 +126,7 @@ class _SupportScreenState extends State<SupportScreen> {
         case PurchaseStatus.error:
           setState(() => _busy = false);
           ScaffoldMessenger.of(context)
-              .showSnackBar(const SnackBar(content: Text('لم تكتمل العملية. لم يتم خصم أي مبلغ.')));
+              .showSnackBar(SnackBar(content: Text(t('لم تكتمل العملية. لم يتم خصم أي مبلغ.'))));
         case PurchaseStatus.canceled:
         case PurchaseStatus.restored:
           setState(() => _busy = false);
@@ -139,9 +140,9 @@ class _SupportScreenState extends State<SupportScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: p.page,
-        title: Text('جزاك الله خيرًا', style: TextStyle(color: p.accent, fontWeight: FontWeight.w700)),
-        content: const Text('شكرًا لمساهمتك في استمرار التطبيق وتطويره.', style: TextStyle(fontSize: 17)),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('حسنًا'))],
+        title: Text(t('جزاك الله خيرًا'), style: TextStyle(color: p.accent, fontWeight: FontWeight.w700)),
+        content: Text(t('شكرًا لمساهمتك في استمرار التطبيق وتطويره.'), style: TextStyle(fontSize: 17)),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('حسنًا')))],
       ),
     );
   }
@@ -151,24 +152,24 @@ class _SupportScreenState extends State<SupportScreen> {
     final p = paletteOf(context);
     final sel = _shown.where((e) => e.id == _selected).firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: const Text('ساهم')),
+      appBar: AppBar(title: Text(t('ساهم'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           Text('بسم الله الرحمن الرحيم',
               textAlign: TextAlign.center, style: TextStyle(fontSize: 19, color: p.accent, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
-          for (final para in const [
-            'أنا مطوّر هذا التطبيق، أعمل عليه بمفردي وبجهد شخصي، رغبةً في خدمة كتاب الله وتيسير قراءته والاستماع إليه للجميع.',
-            'التطبيق مجاني بالكامل وبلا إعلانات، وسيبقى كذلك بإذن الله. لكن استمراره وتطويره يحتاجان إلى وقت وجهد وتكاليف.',
-            'إن نفعك هذا التطبيق، فمساهمتك، مهما كانت صغيرة، تعينني على الاستمرار في هذا العمل وإيصاله إلى قرّاء أكثر حول العالم.',
+          for (final para in [
+            t('أنا مطوّر هذا التطبيق، أعمل عليه بمفردي وبجهد شخصي، رغبةً في خدمة كتاب الله وتيسير قراءته والاستماع إليه للجميع.'),
+            t('التطبيق مجاني بالكامل وبلا إعلانات، وسيبقى كذلك بإذن الله. لكن استمراره وتطويره يحتاجان إلى وقت وجهد وتكاليف.'),
+            t('إن نفعك هذا التطبيق، فمساهمتك، مهما كانت صغيرة، تعينني على الاستمرار في هذا العمل وإيصاله إلى قرّاء أكثر حول العالم.'),
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(para, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, color: p.ink, height: 1.75)),
             ),
           Text('﴿$_ayah﴾', textAlign: TextAlign.center, style: quranStyle(22, p.accent)),
-          Text('جزاك الله خيرًا، وجعل ذلك في ميزان حسناتك.',
+          Text(t('جزاك الله خيرًا، وجعل ذلك في ميزان حسناتك.'),
               textAlign: TextAlign.center, style: TextStyle(fontSize: 17, color: p.ink, height: 1.7)),
           Text('هيثم محمد الملا', textAlign: TextAlign.center, style: nastaliqStyle(24, kGold)),
           const SizedBox(height: 12),
@@ -185,7 +186,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     ? Column(children: [
                         Text(_error!, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, color: p.muted)),
                         const SizedBox(height: 8),
-                        TextButton(onPressed: _load, child: const Text('إعادة المحاولة')),
+                        TextButton(onPressed: _load, child: Text(t('إعادة المحاولة'))),
                       ])
                     : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         if (_once.isNotEmpty && _subs.isNotEmpty) _toggle(p),
@@ -212,14 +213,14 @@ class _SupportScreenState extends State<SupportScreen> {
                             child: _busy
                                 ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5))
                                 : Text(
-                                    sel == null ? 'ساهم' : 'ساهم بـ ${sel.price}${_monthly ? ' شهريًا' : ''}',
+                                    sel == null ? t('ساهم') : contributeLabel(sel.price, _monthly),
                                     style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
                                   ),
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          _monthly ? 'الدفع عبر Google Play · يمكن الإلغاء في أي وقت من Google Play' : 'الدفع عبر Google Play',
+                          _monthly ? t('الدفع عبر Google Play · يمكن الإلغاء في أي وقت من Google Play') : t('الدفع عبر Google Play'),
                           textAlign: TextAlign.center,
                           style: TextStyle(fontSize: 13, color: p.muted),
                         ),
@@ -258,7 +259,7 @@ class _SupportScreenState extends State<SupportScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: p.line.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(30)),
-      child: Row(children: [seg('مرة واحدة', false), seg('شهريًا', true)]),
+      child: Row(children: [seg(t('مرة واحدة'), false), seg(t('شهريًا'), true)]),
     );
   }
 

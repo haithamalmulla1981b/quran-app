@@ -8,6 +8,7 @@ import 'player_bar.dart';
 import 'quran_data.dart';
 import 'reader_screen.dart';
 import 'settings_screen.dart';
+import 'strings.dart';
 import 'support_screen.dart';
 import 'theme.dart';
 
@@ -36,12 +37,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     app.markGuideHome();
     await showCoachMarks(context, [
-      CoachStep(_searchKey, 'البحث', 'ابحث عن سورة باسمها أو عن آية بكلماتها، ولا يلزم كتابة التشكيل.'),
-      CoachStep(_playKey, 'استماع سريع', 'شغّل تلاوة السورة مباشرة دون فتحها.'),
-      CoachStep(_tabsKey, 'السور والعلامات', 'تنقّل بين قائمة السور والآيات التي حفظت عليها علامة.'),
-      CoachStep(_settingsKey, 'الإعدادات', 'اختر القارئ، وغيّر حجم الخط، وأدر التلاوات المحفوظة.'),
-      CoachStep(_supportKey, 'ساهم', 'ساعد على استمرار التطبيق وتطويره.'),
-      CoachStep(_darkKey, 'الوضع الليلي', 'للقراءة المريحة في الإضاءة المنخفضة.'),
+      CoachStep(_searchKey, t('البحث'), t('ابحث عن سورة باسمها أو عن آية بكلماتها، ولا يلزم كتابة التشكيل.')),
+      CoachStep(_playKey, t('استماع سريع'), t('شغّل تلاوة السورة مباشرة دون فتحها.')),
+      CoachStep(_tabsKey, t('السور والعلامات'), t('تنقّل بين قائمة السور والآيات التي حفظت عليها علامة.')),
+      CoachStep(_settingsKey, t('الإعدادات'), t('اختر القارئ، وغيّر حجم الخط، وأدر التلاوات المحفوظة.')),
+      CoachStep(_supportKey, t('ساهم'), t('ساعد على استمرار التطبيق وتطويره.')),
+      CoachStep(_darkKey, t('الوضع الليلي'), t('للقراءة المريحة في الإضاءة المنخفضة.')),
     ]);
   }
 
@@ -87,8 +88,8 @@ class _HomeScreenState extends State<HomeScreen> {
     _lastBack = now;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(
-        content: Text('اضغط رجوع مرة أخرى للخروج', textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+      ..showSnackBar(SnackBar(
+        content: Text(t('اضغط رجوع مرة أخرى للخروج'), textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
         duration: Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ));
@@ -110,9 +111,9 @@ class _HomeScreenState extends State<HomeScreen> {
       length: 2,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('القرآن الكريم'),
+          title: Text(t('القرآن الكريم')),
           leading: IconButton(
-            tooltip: 'الوضع الليلي',
+            tooltip: t('الوضع الليلي'),
             key: _darkKey,
             onPressed: app.toggleDark,
             icon: Icon(app.dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
@@ -120,12 +121,12 @@ class _HomeScreenState extends State<HomeScreen> {
           actions: [
             IconButton(
               key: _supportKey,
-              tooltip: 'ساهم',
+              tooltip: t('ساهم'),
               icon: const Icon(Icons.favorite_border_rounded, color: kGoldLight),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen())),
             ),
             IconButton(
-              tooltip: 'الإعدادات',
+              tooltip: t('الإعدادات'),
               icon: const Icon(Icons.settings_rounded),
               key: _settingsKey,
               onPressed: _openSettings,
@@ -143,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 textInputAction: TextInputAction.search,
                 onSubmitted: (v) => app.addRecentSearch(v),
                 decoration: InputDecoration(
-                  hintText: 'ابحث عن سورة أو آية…',
+                  hintText: t('ابحث عن سورة أو آية…'),
                   prefixIcon: const Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
@@ -170,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 labelColor: p.accent,
                 indicatorColor: p.accent,
                 labelStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
-                tabs: const [Tab(text: 'السور'), Tab(text: 'العلامات')],
+                tabs: [Tab(text: t('السور')), Tab(text: t('العلامات'))],
               ),
               Expanded(child: TabBarView(children: [_surahList(), _bookmarks()])),
             ] else
@@ -202,8 +203,8 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListTile(
         onTap: () => _open(s, a),
         leading: Icon(Icons.menu_book_rounded, color: p.accent, size: 30),
-        title: const Text('متابعة القراءة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        subtitle: Text('سورة ${surahNameAr(s)} · آية ${arNum(a)}', style: TextStyle(color: p.muted, fontSize: 15)),
+        title: Text(t('متابعة القراءة'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        subtitle: Text('${surahLabel(s)} · ${ayahLabel(a)}', style: TextStyle(color: p.muted, fontSize: 15)),
         trailing: Icon(Icons.chevron_left_rounded, color: p.muted),
       ),
     );
@@ -216,11 +217,11 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListTile(
         onTap: () => _open(s),
         leading: Rosette(s, size: 38),
-        title: Text('سورة ${surahNameAr(s)}', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: p.ink)),
-        subtitle: Text('${arNum(ayahCount(s))} ${ayahWord(ayahCount(s))}', style: TextStyle(color: p.muted, fontSize: 14)),
+        title: Text(surahLabel(s), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: p.ink)),
+        subtitle: Text(ayahCountLabel(ayahCount(s)), style: TextStyle(color: p.muted, fontSize: 14)),
         trailing: IconButton(
           key: guide ? _playKey : null,
-          tooltip: 'استماع',
+          tooltip: t('استماع'),
           icon: Icon(Icons.play_circle_outline_rounded, color: p.accent),
           onPressed: () => app.audio.playSurah(s),
         ),
@@ -234,7 +235,8 @@ class _HomeScreenState extends State<HomeScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text('لا توجد علامات بعد.\nاضغط على أي آية لإضافة علامة.',
+          child: Text(t('لا توجد علامات بعد.
+اضغط على أي آية لإضافة علامة.'),
               textAlign: TextAlign.center, style: TextStyle(color: p.muted, fontSize: 17)),
         ),
       );
@@ -278,12 +280,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 }),
                 onDeleted: () => app.removeRecentSearch(q),
                 deleteIcon: const Icon(Icons.close_rounded, size: 16),
-                deleteButtonTooltipMessage: 'حذف',
+                deleteButtonTooltipMessage: t('حذف'),
               ),
             ),
           TextButton(
             onPressed: app.clearRecentSearches,
-            child: Text('مسح الكل', style: TextStyle(color: p.muted, fontSize: 14)),
+            child: Text(t('مسح الكل'), style: TextStyle(color: p.muted, fontSize: 14)),
           ),
         ],
       ),
@@ -304,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final hits = app.quran.search(_query);
     if (surahs.isEmpty && hits.isEmpty) {
       return Center(
-        child: Text('لا توجد نتائج', style: TextStyle(color: p.muted, fontSize: 17)),
+        child: Text(t('لا توجد نتائج'), style: TextStyle(color: p.muted, fontSize: 17)),
       );
     }
     return ListView(
@@ -315,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
             child: Text(
-              hits.length >= 60 ? 'أول ٦٠ آية مطابقة' : '${arNum(hits.length)} آية مطابقة',
+              hits.length >= 60 ? first60Label : matchesLabel(hits.length),
               style: TextStyle(color: p.muted, fontSize: 14),
             ),
           ),
@@ -339,7 +341,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text('سورة ${surahNameAr(s)} · آية ${arNum(a)}',
+                    Text('${surahLabel(s)} · ${ayahLabel(a)}',
                         style: const TextStyle(color: kGold, fontSize: 14, fontWeight: FontWeight.w700)),
                     Text(app.quran.ayah(s, a),
                         maxLines: 3, overflow: TextOverflow.ellipsis, style: quranStyle(22, p.ink)),
@@ -348,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               if (onDelete != null)
                 IconButton(
-                  tooltip: 'إزالة',
+                  tooltip: t('إزالة'),
                   icon: Icon(Icons.bookmark_remove_outlined, color: p.muted),
                   onPressed: onDelete,
                 ),

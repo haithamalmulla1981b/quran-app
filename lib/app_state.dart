@@ -11,6 +11,7 @@ class AppState extends ChangeNotifier {
   late final SharedPreferences _prefs;
 
   bool dark = false;
+  String lang = 'ar'; // 'ar' or 'ur' (UI only; Quran text stays Arabic)
   double fontSize = 28;
   bool pageView = true; // continuous Mushaf-style text
   bool guideHomeSeen = false;
@@ -24,6 +25,7 @@ class AppState extends ChangeNotifier {
     _prefs = await SharedPreferences.getInstance();
     quran = await QuranData.load();
     dark = _prefs.getBool('dark') ?? false;
+    lang = _prefs.getString('lang') ?? 'ar';
     fontSize = _prefs.getDouble('fontSize') ?? 28;
     pageView = _prefs.getBool('pageView') ?? true;
     guideHomeSeen = _prefs.getBool('guideHome') ?? false;
@@ -36,6 +38,13 @@ class AppState extends ChangeNotifier {
     for (final r in kReciters) {
       if (r.id == rid) audio.reciter = r;
     }
+    notifyListeners();
+  }
+
+  void setLang(String l) {
+    if (l == lang) return;
+    lang = l;
+    _prefs.setString('lang', l);
     notifyListeners();
   }
 

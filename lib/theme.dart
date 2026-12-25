@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'app_state.dart';
 import 'quran_data.dart';
 
 // Persian Mushaf palette: lapis, turquoise and gold on cream.
@@ -27,6 +28,26 @@ const darkPalette = Palette(Color(0xFF0E1626), Color(0xFF152038), Color(0xFFECE3
 Palette paletteOf(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark ? darkPalette : lightPalette;
 
+/// UI font: Amiri for Arabic, Nastaliq for Urdu.
+TextStyle uiFont({double? fontSize, FontWeight? fontWeight, Color? color, double? height}) {
+  if (app.lang == 'ur') {
+    try {
+      return GoogleFonts.getFont('Noto Nastaliq Urdu',
+          fontSize: fontSize == null ? null : fontSize * 0.9, fontWeight: fontWeight, color: color, height: height);
+    } catch (_) {}
+  }
+  return GoogleFonts.amiri(fontSize: fontSize, fontWeight: fontWeight, color: color, height: height);
+}
+
+TextTheme _uiTextTheme(TextTheme t) {
+  if (app.lang == 'ur') {
+    try {
+      return GoogleFonts.getTextTheme('Noto Nastaliq Urdu', t).apply(fontSizeFactor: 0.9);
+    } catch (_) {}
+  }
+  return GoogleFonts.amiriTextTheme(t);
+}
+
 ThemeData buildTheme(bool dark) {
   final p = dark ? darkPalette : lightPalette;
   final base = ThemeData(
@@ -36,12 +57,12 @@ ThemeData buildTheme(bool dark) {
   );
   return base.copyWith(
     scaffoldBackgroundColor: p.bg,
-    textTheme: GoogleFonts.amiriTextTheme(base.textTheme),
+    textTheme: _uiTextTheme(base.textTheme),
     appBarTheme: AppBarTheme(
       backgroundColor: dark ? const Color(0xFF0B1730) : kPrimary,
       foregroundColor: kCreamGold,
       centerTitle: true,
-      titleTextStyle: GoogleFonts.amiri(fontSize: 22, fontWeight: FontWeight.w700, color: kCreamGold),
+      titleTextStyle: uiFont(fontSize: 22, fontWeight: FontWeight.w700, color: kCreamGold),
     ),
     dividerColor: p.line,
   );

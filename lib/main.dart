@@ -3,6 +3,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 
 import 'app_state.dart';
 import 'intro_screen.dart';
+import 'strings.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -24,7 +25,7 @@ class QuranApp extends StatelessWidget {
     return ListenableBuilder(
       listenable: app,
       builder: (context, _) => MaterialApp(
-        title: 'القرآن الكريم',
+        title: t('القرآن الكريم'),
         debugShowCheckedModeBanner: false,
         theme: buildTheme(false),
         darkTheme: buildTheme(true),

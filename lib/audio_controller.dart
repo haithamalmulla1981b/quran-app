@@ -8,6 +8,7 @@ import 'package:just_audio_background/just_audio_background.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'quran_data.dart';
+import 'strings.dart';
 
 class Reciter {
   final String id; // EveryAyah data folder
@@ -78,9 +79,9 @@ class AudioController extends ChangeNotifier {
   MediaItem _tag(int surah, int? ayah) => MediaItem(
         id: '${reciter.id}/$surah/${ayah ?? 0}',
         title: ayah == null
-            ? 'سورة ${surahNameAr(surah)} · البسملة'
-            : 'سورة ${surahNameAr(surah)} · آية ${arNum(ayah)}',
-        album: 'القرآن الكريم',
+            ? '${surahLabel(surah)} · $basmalaLabel'
+            : '${surahLabel(surah)} · ${ayahLabel(ayah)}',
+        album: t('القرآن الكريم'),
         artist: reciter.nameAr,
       );
 
@@ -134,7 +135,7 @@ class AudioController extends ChangeNotifier {
       unawaited(player.play());
     } catch (e) {
       loading = false;
-      error = 'تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.';
+      error = t('تعذر تشغيل التلاوة. تحقق من الاتصال بالإنترنت.');
       notifyListeners();
     }
   }

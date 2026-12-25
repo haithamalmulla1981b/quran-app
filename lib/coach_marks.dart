@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'quran_data.dart';
+import 'strings.dart';
 import 'theme.dart';
 
 class CoachStep {
@@ -83,12 +84,12 @@ class _CoachView extends StatelessWidget {
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: kPrimary, foregroundColor: kCreamGold),
               onPressed: onNext,
-              child: Text(isLast ? 'ابدأ' : 'التالي', style: const TextStyle(fontSize: 16)),
+              child: Text(isLast ? t('ابدأ') : t('التالي'), style: const TextStyle(fontSize: 16)),
             ),
             const Spacer(),
-            Text('${arNum(index + 1)} من ${arNum(count)}', style: TextStyle(color: p.muted, fontSize: 14)),
+            Text(stepOf(index + 1, count), style: TextStyle(color: p.muted, fontSize: 14)),
             if (!isLast)
-              TextButton(onPressed: onSkip, child: Text('تخطي', style: TextStyle(color: p.muted, fontSize: 15))),
+              TextButton(onPressed: onSkip, child: Text(t('تخطي'), style: TextStyle(color: p.muted, fontSize: 15))),
           ]),
         ],
       ),

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_state.dart';
 import 'home_screen.dart';
+import 'strings.dart';
 import 'theme.dart';
 
 // Al-Ahzab 33:23, exactly as in the Tanzil text.
@@ -130,16 +131,16 @@ class _IntroScreenState extends State<IntroScreen> with TickerProviderStateMixin
                     opacity: title.value,
                     child: Transform.translate(
                       offset: Offset(0, 22 * (1 - title.value)),
-                      child: Text('القرآن الكريم',
+                      child: Text(t('القرآن الكريم'),
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.amiri(fontSize: 44, fontWeight: FontWeight.w700, color: kCreamGold)),
+                          style: uiFont(fontSize: 44, fontWeight: FontWeight.w700, color: kCreamGold)),
                     ),
                   ),
                   Opacity(
                     opacity: sub.value,
-                    child: Text('اقرأ · استمع · احفظ',
+                    child: Text(t('اقرأ · استمع · احفظ'),
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.amiri(fontSize: 20, color: const Color(0xFFE9D9AE))),
+                        style: uiFont(fontSize: 20, color: const Color(0xFFE9D9AE))),
                   ),
                   const SizedBox(height: 22),
                   // Fixed height so nothing moves while the ayah is typed.
