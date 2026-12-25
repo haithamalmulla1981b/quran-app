@@ -1,0 +1,4 @@
+# Default Dart analysis (flutter_lints is not a dependency of this app).
+analyzer:
+  exclude:
+    - build/**

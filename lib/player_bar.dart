@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_state.dart';
 import 'audio_controller.dart';
-import 'quran_data.dart';
 import 'strings.dart';
 import 'theme.dart';
 

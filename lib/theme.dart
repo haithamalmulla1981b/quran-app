@@ -144,8 +144,8 @@ class FrameSlice extends StatelessWidget {
 }
 
 /// Paints one slice of the frame: gold rule, cream, lapis band, cream, gold
-/// rule, page. Plain (not antialiased) rectangles that reach a hair past the
-/// slice's open ends, so the many slices of a long page meet without seams.
+/// rule, page. Plain (not antialiased) rectangles, so the many slices of a
+/// long page meet without hairline seams.
 class _FramePainter extends CustomPainter {
   _FramePainter(this.p, this.fill, this.first, this.last, this.dpr);
   final Palette p;
@@ -155,7 +155,9 @@ class _FramePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final bleed = 0.5 / dpr;
+    // Neighbouring slices share their edge exactly; plain rectangles split
+    // the pixels between them, so a tiny overlap only settles exact ties.
+    final bleed = 0.01 / dpr;
     var r = Rect.fromLTRB(10, first ? 10 : -bleed, size.width - 10, last ? size.height - 12 : size.height + bleed);
     void layer(Color c) => canvas.drawRect(r, Paint()
       ..color = c
