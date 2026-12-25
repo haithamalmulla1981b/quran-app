@@ -338,7 +338,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
     final sig = '$cur|$_flash|${app.fontSize}|${app.dark}|${app.bookmarks.length}|${app.bookmarks.join(',')}';
     if (_pageCache != null && sig == _pageSig) return _pageCache!;
     _pageSig = sig;
-    final base = quranStyle(app.fontSize, p.ink);
+    // Slightly tighter word spacing for a continuous Mushaf line.
+    final base = quranStyle(app.fontSize, p.ink).copyWith(wordSpacing: -app.fontSize * 0.08);
     // Pure text (no embedded widgets) so lines wrap naturally (no justify: Flutter widens spaces instead of using kashida).
     // Each ayah ends with the font's ornamental marker: U+06DD + its number.
     final spans = <InlineSpan>[];
@@ -349,7 +350,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
       final playing = app.audio.surah == s && app.audio.currentAyah == a;
       final bg = playing || _flash == a ? p.highlight : null;
       final tap = _taps.putIfAbsent(a, () => TapGestureRecognizer()..onTap = () => _showAyahActions(a));
-      final text = _view.ayahs[a - 1];
+      final text = displayAyah(_view.ayahs[a - 1]);
       final marker = '\u00A0\u06DD${arNum(a)}';
       final markColor = playing || app.isBookmarked(s, a) ? kTurquoise : kGold;
       _ayahStart.add(offset);
@@ -398,7 +399,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
             children: [
               Text.rich(
                 TextSpan(children: [
-                  TextSpan(text: _view.ayahs[a - 1], style: quranStyle(app.fontSize, p.ink)),
+                  TextSpan(text: displayAyah(_view.ayahs[a - 1]), style: quranStyle(app.fontSize, p.ink)),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(

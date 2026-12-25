@@ -118,3 +118,13 @@ class QuranData {
     return hits;
   }
 }
+
+
+final _pauseGap = RegExp(r'\s+([\u06D6-\u06DC])');
+final _multiSpace = RegExp(r' {2,}');
+
+/// Display form of an ayah: pause marks (ۖ ۗ ۚ …) are written as separate
+/// words in the source, which leaves a double gap on screen. Join each mark
+/// to the word before it, as printed Mushafs do. The source text is unchanged.
+String displayAyah(String text) =>
+    text.replaceAllMapped(_pauseGap, (m) => m[1]!).replaceAll(_multiSpace, ' ').trim();
