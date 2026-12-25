@@ -170,7 +170,7 @@ class MushafLayout {
           final site = w.kashidas > 0
               ? wi.sites.firstWhere((x) => x.index == w.kashidaAt)
               : wi.sites.reduce((x, y) => y.score >= x.score ? y : x);
-          final rank = [wi.letters < 3 ? 1 : 0, w.kashidas, -site.score, -wi.letters, i];
+          final rank = [wi.letters < 3 ? 1 : 0, w.kashidas, -(2 * site.score + (wi.letters < 6 ? wi.letters : 6)), i];
           if (bestRank == null || _before(rank, bestRank)) {
             best = w;
             bestSite = site;
@@ -193,24 +193,58 @@ class MushafLayout {
       return MushafLine(ws, (width - total(ws)) / (n - 1));
     }
 
-    final lines = <MushafLine>[];
-    var cur = <MushafWord>[];
-    var used = 0.0;
-    for (final w in words) {
-      final next = cur.isEmpty ? w.width : used + minGap + w.width;
-      if (cur.isNotEmpty && next > width) {
-        lines.add(justify(cur));
-        cur = [w];
-        used = w.width;
-      } else {
-        cur.add(w);
-        used = next;
+    // Choose all the line breaks of the surah together (as in Knuth-Plass),
+    // so that no line is left with more room than its words can take up.
+    final tatweel = measure(_tatweel);
+    final n = words.length;
+    final sumW = List<double>.filled(n + 1, 0), sumCap = List<double>.filled(n + 1, 0);
+    for (var i = 0; i < n; i++) {
+      final wi = info[words[i]] ??= _analyse(words[i].text);
+      sumW[i + 1] = sumW[i] + words[i].width;
+      sumCap[i + 1] = sumCap[i] + (wi.sites.isEmpty ? 0 : tatweel * _maxKashidaPerWord);
+    }
+    final best = List<double>.filled(n + 1, double.infinity);
+    final from = List<int>.filled(n + 1, 0);
+    best[0] = 0;
+    for (var j = 1; j <= n; j++) {
+      for (var i = j - 1; i >= 0; i--) {
+        final count = j - i;
+        final natural = sumW[j] - sumW[i] + (count - 1) * minGap;
+        if (natural > width && count > 1) break; // adding words only makes it longer
+        final room = width - natural;
+        double badness;
+        if (j == n) {
+          badness = 0; // the surah's last line is not stretched
+        } else if (count == 1) {
+          badness = room <= sumCap[j] - sumCap[i] ? 60 : 3000; // a word alone on its line
+        } else {
+          final stretch = (count - 1) * (maxGap - minGap) + sumCap[j] - sumCap[i];
+          final r = room / stretch;
+          badness = r <= 1 ? 100 * r * r * r : 100 + 2000 * (r - 1) * (r - 1);
+        }
+        final cost = best[i] + (10 + badness) * (10 + badness);
+        if (cost < best[j]) {
+          best[j] = cost;
+          from[j] = i;
+        }
       }
     }
-    if (cur.isNotEmpty) {
-      final n = cur.length;
-      final room = n < 2 ? 0.0 : (width - total(cur)) / (n - 1);
-      lines.add(MushafLine(cur, n < 2 ? 0.0 : (room < space * _lastGap ? room : space * _lastGap)));
+    final ends = <int>[];
+    for (var j = n; j > 0; j = from[j]) {
+      ends.add(j);
+    }
+    final lines = <MushafLine>[];
+    var start = 0;
+    for (final end in ends.reversed) {
+      final ws = words.sublist(start, end);
+      if (end == n) {
+        final k = ws.length;
+        final room = k < 2 ? 0.0 : (width - total(ws)) / (k - 1);
+        lines.add(MushafLine(ws, k < 2 ? 0.0 : (room < space * _lastGap ? room : space * _lastGap)));
+      } else {
+        lines.add(justify(ws));
+      }
+      start = end;
     }
     painter.dispose();
 
@@ -265,25 +299,28 @@ class MushafLineView extends StatelessWidget {
       final bg = highlight(w.ayah);
       if (i > 0) {
         final joined = bg != null && line.words[i - 1].ayah == w.ayah;
-        children.add(SizedBox(width: line.gap, height: height, child: joined ? ColoredBox(color: bg) : null));
+        children.add(SizedBox(width: line.gap, height: height, child: joined ? CustomPaint(painter: _Fill(bg)) : null));
       }
       children.add(GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap == null ? null : () => onTap!(w.ayah),
-        child: Container(
-          height: height,
-          color: bg,
-          alignment: Alignment.center,
-          child: RichText(
+        child: CustomPaint(
+          painter: bg == null ? null : _Fill(bg),
+          child: SizedBox(
+            height: height,
+            child: Center(
+              child: RichText(
             textDirection: TextDirection.rtl,
             textScaler: scaler,
             locale: _arabic,
             softWrap: false,
             maxLines: 1,
-            text: TextSpan(style: style, children: [
-              TextSpan(text: w.shown),
-              if (w.marker != null) TextSpan(text: w.marker, style: TextStyle(color: markerColor(w.ayah))),
-            ]),
+                text: TextSpan(style: style, children: [
+                  TextSpan(text: w.shown),
+                  if (w.marker != null) TextSpan(text: w.marker, style: TextStyle(color: markerColor(w.ayah))),
+                ]),
+              ),
+            ),
           ),
         ),
       ));
@@ -301,6 +338,23 @@ class MushafLineView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Highlight behind a word: a plain rectangle, so highlighted words and
+/// lines meet without hairline seams.
+class _Fill extends CustomPainter {
+  _Fill(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = color
+        ..isAntiAlias = false);
+
+  @override
+  bool shouldRepaint(_Fill old) => old.color != color;
 }
 
 /// The whole surah as Mushaf pages inside the illuminated frame.

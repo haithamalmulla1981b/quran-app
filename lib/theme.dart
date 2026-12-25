@@ -127,78 +127,58 @@ class FrameSlice extends StatelessWidget {
 
   /// Space the frame takes on each side of its content.
   static const double inset = 10 + 1.5 + 3 + 5 + 3 + 1 + 12;
-
-  Border _b(Color c, double w) => Border(
-        left: BorderSide(color: c, width: w),
-        right: BorderSide(color: c, width: w),
-        top: first ? BorderSide(color: c, width: w) : BorderSide.none,
-        bottom: last ? BorderSide(color: c, width: w) : BorderSide.none,
-      );
-
-  EdgeInsets _pad(double side, double end) =>
-      EdgeInsets.fromLTRB(side, first ? end : 0, side, last ? end : 0);
+  static const double _topInset = 10 + 1.5 + 3 + 5 + 3 + 1 + 10;
+  static const double _bottomInset = 12 + 1.5 + 3 + 5 + 3 + 1 + 10;
 
   @override
   Widget build(BuildContext context) {
     final p = paletteOf(context);
-    if (!first && !last) {
-      // Middle slices are painted with a little overlap, so no hairline seam
-      // shows between the many slices of a long page.
-      return CustomPaint(
-        painter: _FrameSidesPainter(p, fill ?? p.page),
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: inset), child: child),
-      );
-    }
-    return Container(
-      margin: EdgeInsets.fromLTRB(10, first ? 10 : 0, 10, last ? 12 : 0),
-      padding: _pad(3, 3),
-      decoration: BoxDecoration(color: p.page, border: _b(kGold, 1.5)),
-      child: Container(
-        color: p.band,
-        padding: _pad(5, 5),
-        child: Container(
-          padding: _pad(3, 3),
-          color: p.page,
-          child: Container(
-            padding: _pad(12, 10),
-            decoration: BoxDecoration(color: fill ?? p.page, border: _b(kGold, 1)),
-            child: child,
-          ),
-        ),
+    return CustomPaint(
+      painter: _FramePainter(p, fill ?? p.page, first, last, MediaQuery.devicePixelRatioOf(context)),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(inset, first ? _topInset : 0, inset, last ? _bottomInset : 0),
+        child: child,
       ),
     );
   }
 }
 
-/// The frame's side bands, painted as one piece (same geometry as the
-/// nested boxes of [FrameSlice]).
-class _FrameSidesPainter extends CustomPainter {
-  _FrameSidesPainter(this.p, this.fill);
+/// Paints one slice of the frame: gold rule, cream, lapis band, cream, gold
+/// rule, page. Plain (not antialiased) rectangles that reach a hair past the
+/// slice's open ends, so the many slices of a long page meet without seams.
+class _FramePainter extends CustomPainter {
+  _FramePainter(this.p, this.fill, this.first, this.last, this.dpr);
   final Palette p;
   final Color fill;
+  final bool first, last;
+  final double dpr;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const bleed = 1.0;
-    final w = size.width, top = -bleed, bottom = size.height + bleed;
-    void band(double inset, Color c) =>
-        canvas.drawRect(Rect.fromLTRB(inset, top, w - inset, bottom), Paint()..color = c);
-    void rule(double at, double width) {
-      final gold = Paint()..color = kGold;
-      canvas.drawRect(Rect.fromLTRB(at, top, at + width, bottom), gold);
-      canvas.drawRect(Rect.fromLTRB(w - at - width, top, w - at, bottom), gold);
-    }
+    final bleed = 0.5 / dpr;
+    var r = Rect.fromLTRB(10, first ? 10 : -bleed, size.width - 10, last ? size.height - 12 : size.height + bleed);
+    void layer(Color c) => canvas.drawRect(r, Paint()
+      ..color = c
+      ..isAntiAlias = false);
+    void shrink(double d) => r = Rect.fromLTRB(
+        r.left + d, first ? r.top + d : r.top, r.right - d, last ? r.bottom - d : r.bottom);
 
-    band(10, p.page);
-    rule(10, 1.5);
-    band(14.5, p.band);
-    band(19.5, p.page);
-    band(22.5, fill);
-    rule(22.5, 1);
+    layer(kGold);
+    shrink(1.5);
+    layer(p.page);
+    shrink(3);
+    layer(p.band);
+    shrink(5);
+    layer(p.page);
+    shrink(3);
+    layer(kGold);
+    shrink(1);
+    layer(fill);
   }
 
   @override
-  bool shouldRepaint(_FrameSidesPainter old) => old.p != p || old.fill != fill;
+  bool shouldRepaint(_FramePainter old) =>
+      old.p != p || old.fill != fill || old.first != first || old.last != last || old.dpr != dpr;
 }
 
 /// Gold eight-petal rosette with the ayah (or surah) number.

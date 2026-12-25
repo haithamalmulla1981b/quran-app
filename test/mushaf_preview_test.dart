@@ -98,10 +98,13 @@ void main() {
           }
         }
       }
+      final all = watch.elapsedMilliseconds;
+      watch.reset();
+      MushafLayout.compute(quran.view(2).ayahs, style, width, TextScaler.noScaling);
       // ignore: avoid_print
       print('::notice::Font $fontSize: $lines justified lines; gap/space avg ${(sum / lines).toStringAsFixed(2)}, '
           'max ${maxRatio.toStringAsFixed(2)}, lines above 1.3: $wide; kashidas $kashidas; '
-          'all 114 surahs laid out in ${watch.elapsedMilliseconds} ms');
+          'all 114 surahs in $all ms, Al-Baqarah in ${watch.elapsedMilliseconds} ms');
       expect(sum / lines, lessThan(1.0));
     }
   });
