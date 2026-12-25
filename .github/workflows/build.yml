@@ -43,23 +43,19 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p previews
-          dart pub cache add google_fonts --version '>=6.2.1 <7.0.0' 2>&1 | tail -3
-          P=$(find "${PUB_CACHE:-$HOME/.pub-cache}" -maxdepth 4 -type d -name 'google_fonts-6*' | sort -V | tail -1)
-          echo "package: $P"
-          H=$(grep -A40 'TextStyle amiriQuran(' "$P/lib/src/google_fonts_parts/part_a.dart" | grep -oE "[0-9a-f]{64}" | head -1)
-          echo "hash: $H"
-          curl -fsSL -o previews/AmiriQuran-app.ttf "https://fonts.gstatic.com/s/a/$H.ttf"
-          python3 tool/font_tables.py previews/AmiriQuran-app.ttf
-          if head -c 2048 previews/AmiriQuran-app.ttf | grep -q COLR; then
-            cp previews/AmiriQuran-app.ttf assets/fonts/AmiriQuran.ttf
-            echo "::notice::Bundled the coloured Amiri Quran"
-          fi
+          # The exact file google_fonts 6.2-6.3 downloaded at run time (named by its SHA-256).
+          H=6fb463ac2d53b77b67d274bec99e39a4288a2d0a962437c7b1c1f6e9a9ee799f
+          curl -fsSL -o previews/AmiriQuran-colored.ttf "https://fonts.gstatic.com/s/a/$H.ttf"
+          echo "$H  previews/AmiriQuran-colored.ttf" | sha256sum -c
+          python3 tool/font_tables.py previews/AmiriQuran-colored.ttf
+          cp previews/AmiriQuran-colored.ttf assets/fonts/AmiriQuran.ttf
+          echo "::notice::Bundled the coloured Amiri Quran"
 
       - name: Render Mushaf previews
         run: |
           set -o pipefail
           mkdir -p previews
-          flutter test test/mushaf_preview_test.dart --update-goldens 2>&1 | tee test.log || {
+          flutter test test/mushaf_preview_test.dart 2>&1 | tee test.log || {
             grep -E "rror|xception|verflow|Expected|Actual|failed|EXCEPTION|══" test.log | head -60 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
             exit 1
           }

@@ -97,9 +97,12 @@ class MushafLine {
 }
 
 class MushafLayout {
-  MushafLayout._(this.lines, this.lineOfAyah);
+  MushafLayout._(this.lines, this.lineOfAyah, this.space);
 
   final List<MushafLine> lines;
+
+  /// Width of the font's own space, for reference.
+  final double space;
 
   /// Line index where each ayah starts (index = ayah - 1).
   final List<int> lineOfAyah;
@@ -221,7 +224,7 @@ class MushafLayout {
         }
       }
     }
-    return MushafLayout._(lines, lineOfAyah);
+    return MushafLayout._(lines, lineOfAyah, space);
   }
 
   static bool _before(List<int> a, List<int> b) {

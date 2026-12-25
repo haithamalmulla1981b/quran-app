@@ -141,6 +141,14 @@ class FrameSlice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = paletteOf(context);
+    if (!first && !last) {
+      // Middle slices are painted with a little overlap, so no hairline seam
+      // shows between the many slices of a long page.
+      return CustomPaint(
+        painter: _FrameSidesPainter(p, fill ?? p.page),
+        child: Padding(padding: const EdgeInsets.symmetric(horizontal: inset), child: child),
+      );
+    }
     return Container(
       margin: EdgeInsets.fromLTRB(10, first ? 10 : 0, 10, last ? 12 : 0),
       padding: _pad(3, 3),
@@ -160,6 +168,37 @@ class FrameSlice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The frame's side bands, painted as one piece (same geometry as the
+/// nested boxes of [FrameSlice]).
+class _FrameSidesPainter extends CustomPainter {
+  _FrameSidesPainter(this.p, this.fill);
+  final Palette p;
+  final Color fill;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const bleed = 1.0;
+    final w = size.width, top = -bleed, bottom = size.height + bleed;
+    void band(double inset, Color c) =>
+        canvas.drawRect(Rect.fromLTRB(inset, top, w - inset, bottom), Paint()..color = c);
+    void rule(double at, double width) {
+      final gold = Paint()..color = kGold;
+      canvas.drawRect(Rect.fromLTRB(at, top, at + width, bottom), gold);
+      canvas.drawRect(Rect.fromLTRB(w - at - width, top, w - at, bottom), gold);
+    }
+
+    band(10, p.page);
+    rule(10, 1.5);
+    band(14.5, p.band);
+    band(19.5, p.page);
+    band(22.5, fill);
+    rule(22.5, 1);
+  }
+
+  @override
+  bool shouldRepaint(_FrameSidesPainter old) => old.p != p || old.fill != fill;
 }
 
 /// Gold eight-petal rosette with the ayah (or surah) number.
