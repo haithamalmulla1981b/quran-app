@@ -12,7 +12,7 @@ class AppState extends ChangeNotifier {
 
   bool dark = false;
   String lang = 'ar'; // 'ar' or 'ur' (UI only; Quran text stays Arabic)
-  double fontSize = 28;
+  double fontSize = 22;
   bool pageView = true; // continuous Mushaf-style text
   bool guideHomeSeen = false;
   bool guideReaderSeen = false;
@@ -26,7 +26,7 @@ class AppState extends ChangeNotifier {
     quran = await QuranData.load();
     dark = _prefs.getBool('dark') ?? false;
     lang = _prefs.getString('lang') ?? 'ar';
-    fontSize = _prefs.getDouble('fontSize') ?? 28;
+    fontSize = _prefs.getDouble('quranFontSize') ?? 22; // new key: resets old larger default
     pageView = _prefs.getBool('pageView') ?? true;
     guideHomeSeen = _prefs.getBool('guideHome') ?? false;
     guideReaderSeen = _prefs.getBool('guideReader') ?? false;
@@ -108,7 +108,7 @@ class AppState extends ChangeNotifier {
 
   void setFontSize(double v) {
     fontSize = v;
-    _prefs.setDouble('fontSize', v);
+    _prefs.setDouble('quranFontSize', v);
     notifyListeners();
   }
 

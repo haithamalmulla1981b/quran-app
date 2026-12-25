@@ -91,8 +91,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: Text(t('حجم الخط'), style: TextStyle(fontSize: 18)),
                     subtitle: Slider(
                       value: app.fontSize,
-                      min: 20,
-                      max: 44,
+                      min: 16,
+                      max: 40,
                       divisions: 12,
                       onChanged: app.setFontSize,
                     ),

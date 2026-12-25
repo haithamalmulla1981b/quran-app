@@ -245,8 +245,8 @@ class _ReaderScreenState extends State<ReaderScreen> {
               Text(t('حجم الخط'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               Slider(
                 value: app.fontSize,
-                min: 20,
-                max: 44,
+                min: 16,
+                max: 40,
                 divisions: 12,
                 label: app.fontSize.round().toString(),
                 onChanged: app.setFontSize,
