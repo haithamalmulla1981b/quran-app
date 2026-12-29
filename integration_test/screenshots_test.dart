@@ -48,7 +48,7 @@ void main() {
     quran.main();
     await wait(tester, 1500);
     await binding.convertFlutterSurfaceToImage();
-    await wait(tester, 6500);
+    await wait(tester, 9500);
     await shot('01_intro');
 
     await waitFor(tester, find.byType(HomeScreen));
@@ -62,21 +62,23 @@ void main() {
     await shot('03_mushaf');
 
     // Tap an ayah: listen, bookmark, copy.
-    await tester.tap(find.byType(MushafLineView).at(4));
+    final word = find.descendant(of: find.byType(MushafLineView).at(5), matching: find.byType(RichText)).at(2);
+    await tester.tap(word);
     await wait(tester, 1500);
     await shot('04_ayah_actions');
-    await tester.tapAt(const Offset(200, 120));
-    await wait(tester, 1200);
 
-    // Recitation with the ayah highlighted.
-    final play = find.byTooltip('تشغيل');
-    if (play.evaluate().isNotEmpty) {
-      await tester.tap(play.first);
-      await wait(tester, 9000);
+    // Listen from that ayah: it is highlighted while it is recited.
+    final listen = find.text('الاستماع من هذه الآية');
+    if (listen.evaluate().isNotEmpty) {
+      await tester.tap(listen.first);
+      await wait(tester, 6000);
       await shot('05_playing');
       final pause = find.byTooltip('إيقاف مؤقت');
       if (pause.evaluate().isNotEmpty) await tester.tap(pause.first);
       await wait(tester, 1000);
+    } else {
+      await tester.tapAt(const Offset(200, 120));
+      await wait(tester, 1200);
     }
 
     // One ayah per card.

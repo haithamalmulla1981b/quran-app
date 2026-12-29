@@ -45,9 +45,9 @@ TextStyle uiFont({double? fontSize, FontWeight? fontWeight, Color? color, double
   );
 }
 
-TextTheme _uiTextTheme(TextTheme t) => currentLang == 'ur'
-    ? t.apply(fontFamily: kNastaliqFont, fontSizeFactor: 0.9)
-    : t.apply(fontFamily: kUiFont);
+// Only the family here: this theme's text styles get their sizes later (when
+// the app localizes the theme), so they cannot be scaled at this point.
+TextTheme _uiTextTheme(TextTheme t) => t.apply(fontFamily: currentLang == 'ur' ? kNastaliqFont : kUiFont);
 
 ThemeData buildTheme(bool dark) {
   final p = dark ? darkPalette : lightPalette;
