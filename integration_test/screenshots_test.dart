@@ -95,9 +95,14 @@ void main() {
     FocusManager.instance.primaryFocus?.unfocus();
     await wait(tester, 1500);
     await shot('07_search');
-    await tester.enterText(find.byType(TextField).first, '');
+    final clear = find.byIcon(Icons.close_rounded);
+    if (clear.evaluate().isNotEmpty) {
+      await tester.tap(clear.first);
+    } else {
+      await tester.tap(find.byIcon(Icons.close).first);
+    }
     FocusManager.instance.primaryFocus?.unfocus();
-    await wait(tester, 1000);
+    await wait(tester, 1200);
 
     // Settings, then the same app in Urdu.
     await tester.tap(find.byTooltip('الإعدادات'));
